@@ -1,16 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit'
 
-// Slice dei preferiti: lo stato è l'array dei lavori interi, così la pagina dei preferiti non rifà la fetch
+// Slice dei preferiti: in list vanno i lavori interi, così la pagina dei preferiti non rifà la fetch
 const favouritesSlice = createSlice({
   name: 'favourites',
-  initialState: [],
+  initialState: { list: [] },
   reducers: {
     addFavourite: (state, action) => {
-      if (!state.some((job) => job._id === action.payload._id)) {
-        state.push(action.payload)
+      if (!state.list.some((job) => job._id === action.payload._id)) {
+        state.list.push(action.payload)
       }
     },
-    removeFavourite: (state, action) => state.filter((job) => job._id !== action.payload),
+    removeFavourite: (state, action) => {
+      state.list = state.list.filter((job) => job._id !== action.payload)
+    },
   },
 })
 

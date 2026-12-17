@@ -5,7 +5,7 @@ import { addFavourite, removeFavourite } from '../store/favouritesSlice.js'
 // Riga di un lavoro: la stella dice se è nei preferiti e al clic lo aggiunge o lo toglie dallo store
 export default function JobRow({ job }) {
   const dispatch = useDispatch()
-  const isFavourite = useSelector((state) => state.favourites.some((favourite) => favourite._id === job._id))
+  const isFavourite = useSelector((state) => state.favourites.list.some((favourite) => favourite._id === job._id))
 
   const handleToggle = () => {
     dispatch(isFavourite ? removeFavourite(job._id) : addFavourite(job))

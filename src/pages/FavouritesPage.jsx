@@ -4,7 +4,7 @@ import JobRow from '../components/JobRow.jsx'
 
 // Pagina dei preferiti: legge l'elenco dallo store
 export default function FavouritesPage() {
-  const favourites = useSelector((state) => state.favourites)
+  const favourites = useSelector((state) => state.favourites.list)
 
   return (
     <>

@@ -38,6 +38,8 @@ Il progetto di partenza non c'era: l'app è stata creata da zero, la più piccol
 
 ## 🗂️ Struttura dei file
 
+> Versione del 14/12. Cosa è cambiato dopo è in [Refactor 15/12](#refactor-1512).
+
 | File | Cosa fa |
 |---|---|
 | `src/main.jsx` | CSS di Bootstrap, `<Provider store>` e `<BrowserRouter>` attorno all'app |
@@ -54,6 +56,8 @@ Il progetto di partenza non c'era: l'app è stata creata da zero, la più piccol
 ---
 
 ## 🔁 Redux
+
+> Versione del 14/12. Cosa è cambiato dopo è in [Refactor 15/12](#refactor-1512).
 
 Il flusso è quello del corso: **Action → Reducer → Store → UI**.
 
@@ -109,7 +113,53 @@ durante la chiamata compare uno `Spinner`, un errore si vede in un `Alert` giall
 
 ## 🔍 Verifica
 
+> Versione del 14/12. Cosa è cambiato dopo è in [Refactor 15/12](#refactor-1512).
+
 - `npm run lint`: 0 avvisi; `npm test`: 3 test su 3 verdi; `npm run build`: riuscita.
 - Prova nel browser: la ricerca «developer» restituisce 20 lavori; due stelle portano la navbar a «Preferiti (2)»;
   nella pagina dei preferiti se ne toglie uno e la navbar scende a «Preferiti (1)»; tornando alla ricerca la stella
   di quel lavoro è ancora piena. Console senza errori, nessuno scorrimento orizzontale a 360 px e a 1440 px.
+
+---
+
+## Refactor 15/12
+
+Esercitazione W11-D2, reducers multipli e operazioni asincrone, sullo stesso progetto. La consegna è in fondo a
+[`riferimenti/consegna.md`](riferimenti/consegna.md), la spiegazione della nuova fetta in fondo a
+[`riferimenti/progettazione.md`](riferimenti/progettazione.md).
+
+### Cosa è cambiato
+
+| | 14/12 | 15/12 |
+|---|---|---|
+| Fette dello store | `favourites` | `favourites` e `jobs` |
+| Stato dei preferiti | `[]` | `{ list: [] }` |
+| Risultati, caricamento, errore | tre `useState` in `SearchPage` | fetta `jobs`: `{ list: [], isLoading: false, error: null }` |
+| Fetch all'API | dentro `SearchPage` | nell'action creator asincrono `fetchJobs` |
+| Tornando dai preferiti alla ricerca | i risultati si perdono | i risultati sono ancora lì |
+
+Nello stato locale di `SearchPage` resta solo il testo della casella, che serve al form.
+
+### File nuovi e modificati
+
+| File | Cosa cambia |
+|---|---|
+| `src/store/jobsSlice.js` | Nuovo: `fetchJobs` con `createAsyncThunk` e il reducer dei risultati |
+| `src/store/jobsSlice.test.js` | Nuovo: 4 test con uno store vero e la fetch finta |
+| `src/store/store.js` | Seconda fetta, `jobs` |
+| `src/store/favouritesSlice.js` e il suo test | Stato `{ list: [] }` |
+| `src/pages/SearchPage.jsx` | Manda `dispatch(fetchJobs(query))` e legge `state.jobs` |
+| `src/App.jsx`, `src/components/JobRow.jsx`, `src/pages/FavouritesPage.jsx` | Leggono `state.favourites.list` |
+
+### Requisiti della consegna
+
+- [x] Action creators riscritti come a lezione: li genera `createSlice` (`addFavourite`, `removeFavourite`)
+- [x] Secondo reducer per i risultati della ricerca (`jobs`)
+- [x] Action creator asincrono per il dispatch dei risultati (`fetchJobs`)
+
+### Verifica
+
+- `npm run lint`: 0 avvisi; `npm test`: 7 test su 7 verdi; `npm run build`: riuscita.
+- Prova nel browser: «developer» mostra lo spinner e poi 20 lavori; due stelle portano la navbar a «Preferiti (2)»,
+  togliendone uno scende a «Preferiti (1)»; tornando alla ricerca i 20 risultati ci sono ancora, con la stella giusta.
+  Se la fetch fallisce compare l'avviso, che sparisce con la ricerca riuscita dopo. Console senza errori.

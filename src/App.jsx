@@ -6,7 +6,7 @@ import SearchPage from './pages/SearchPage.jsx'
 
 // App: navbar con il numero dei preferiti letto dallo store e, sotto, la pagina della rotta
 export default function App() {
-  const favouritesCount = useSelector((state) => state.favourites.length)
+  const favouritesCount = useSelector((state) => state.favourites.list.length)
 
   return (
     <>

@@ -6,14 +6,14 @@ describe('favouritesSlice', () => {
   const job = { _id: 'a1', title: 'Frontend Developer', company_name: 'Acme' }
 
   test('aggiunge un lavoro ai preferiti', () => {
-    expect(favouritesReducer([], addFavourite(job))).toEqual([job])
+    expect(favouritesReducer({ list: [] }, addFavourite(job))).toEqual({ list: [job] })
   })
 
   test('non aggiunge due volte lo stesso lavoro', () => {
-    expect(favouritesReducer([job], addFavourite(job))).toEqual([job])
+    expect(favouritesReducer({ list: [job] }, addFavourite(job))).toEqual({ list: [job] })
   })
 
   test('rimuove un lavoro dai preferiti', () => {
-    expect(favouritesReducer([job], removeFavourite('a1'))).toEqual([])
+    expect(favouritesReducer({ list: [job] }, removeFavourite('a1'))).toEqual({ list: [] })
   })
 })

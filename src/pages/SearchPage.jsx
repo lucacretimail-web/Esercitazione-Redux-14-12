@@ -1,34 +1,18 @@
 import { useState } from 'react'
 import { Alert, Button, Form, ListGroup, Spinner } from 'react-bootstrap'
+import { useDispatch, useSelector } from 'react-redux'
 import JobRow from '../components/JobRow.jsx'
+import { fetchJobs } from '../store/jobsSlice.js'
 
-const API_URL = 'https://strive-benchmark.herokuapp.com/api/jobs'
-const RESULTS_LIMIT = 20
-
-// Pagina di ricerca: la fetch parte al submit e i risultati restano nello stato locale, solo i preferiti vanno in Redux
+// Pagina di ricerca: al submit manda fetchJobs e legge i risultati dallo store; solo il testo della casella è locale
 export default function SearchPage() {
   const [query, setQuery] = useState('')
-  const [jobs, setJobs] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
+  const dispatch = useDispatch()
+  const { list: jobs, isLoading, error } = useSelector((state) => state.jobs)
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    setIsLoading(true)
-    setError('')
-    try {
-      const url = new URL(API_URL)
-      url.searchParams.set('search', query)
-      url.searchParams.set('limit', RESULTS_LIMIT)
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`Errore ${response.status}`)
-      const { data } = await response.json()
-      setJobs(data)
-    } catch (err) {
-      setError(`Ricerca non riuscita: ${err.message}`)
-    } finally {
-      setIsLoading(false)
-    }
+    dispatch(fetchJobs(query))
   }
 
   return (
@@ -50,7 +34,7 @@ export default function SearchPage() {
           <span className="visually-hidden">Caricamento…</span>
         </Spinner>
       )}
-      {error && <Alert variant="warning">{error}</Alert>}
+      {error && <Alert variant="warning">Ricerca non riuscita: {error}</Alert>}
       <ListGroup>
         {jobs.map((job) => (
           <JobRow key={job._id} job={job} />
